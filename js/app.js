@@ -27,34 +27,42 @@ d.querySelectorAll('#preloader .hexagon__group').forEach((grupo) => {
 let ultimaAccionFueEncriptar = false;
 let temporizadorCopiado;
 
+//los 95 caracteres imprimibles de ASCII, del espacio a "~"
+const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
+
 //diccionario reemplazable para mejores cifrados.
-//Cada letra necesita un código distinto, formado solo por letras o números.
-const llaves = {
+//Cada letra necesita un código distinto.
+const letras = {
     a: "1aEs", b: "v", c: "w", d: "x", e: "y", f: "z", g: "c", h: "d", i: "e",
     j: "f", k: "g", l: "h", m: "i", n: "j", o: "k", p: "l", q: "m", r: "n",
     s: "o", t: "p", u: "q", v: "r", w: "b", x: "s", y: "t", z: "a"
 };
 
-//tabla inversa (código -> letra)
+//mayúsculas, números y signos se reparten entre los símbolos que las letras no usan.
+//El "1" se reserva para que "1aEs" no se confunda, y el espacio no cambia.
+const resto = ASCII.filter((caracter) => caracter !== ' ' && !(caracter in letras));
+const usados = new Set([' ', '1', ...Object.values(letras)]);
+const libres = ASCII.filter((caracter) => !usados.has(caracter));
+
+const llaves = {
+    ...letras,
+    //desplazados media lista para que ninguno quede igual
+    ...Object.fromEntries(resto.map((caracter, i) => [caracter, libres[(i + 34) % libres.length]]))
+};
+
+//tabla inversa (código -> carácter)
 const llavesInversas = Object.fromEntries(
-    Object.entries(llaves).map(([letra, codigo]) => [codigo, letra])
+    Object.entries(llaves).map(([caracter, codigo]) => [codigo, caracter])
 );
 
-const patronLetras = new RegExp(Object.keys(llaves).join('|'), 'g');
-//los códigos más largos van primero para que "1aEs" se reconozca completo
-const patronCodigos = new RegExp(
-    Object.keys(llavesInversas).sort((a, b) => b.length - a.length).join('|'),
-    'g'
-);
-
-//Logica para encriptar mensaje
+//Logica para encriptar mensaje: lo que no está en la tabla (ñ, acentos, saltos de línea) se queda igual
 function encriptarMensaje(mensaje) {
-    return mensaje.replace(patronLetras, (letra) => llaves[letra]);
+    return Array.from(mensaje, (caracter) => llaves[caracter] ?? caracter).join('');
 }
 
-//Logica para desencriptar mensaje
+//Logica para desencriptar mensaje: "1aEs" es el único código de varios caracteres
 function desencriptarMensaje(mensaje) {
-    return mensaje.replace(patronCodigos, (codigo) => llavesInversas[codigo]);
+    return mensaje.replace(/1aEs|[\s\S]/g, (codigo) => llavesInversas[codigo] ?? codigo);
 }
 
 //un solo lugar decide qué se ve en el panel derecho: 'vacio', 'escribiendo' o 'resultado'
@@ -103,12 +111,11 @@ textArea.addEventListener('input', () => {
 
 btnEncriptar.addEventListener('click', () => {
     ultimaAccionFueEncriptar = true;
-    procesar(encriptarMensaje, textArea.value.toLowerCase());
+    procesar(encriptarMensaje, textArea.value);
 });
 
 btnDesencriptar.addEventListener('click', () => {
     ultimaAccionFueEncriptar = false;
-    //sin toLowerCase: el código "1aEs" distingue mayúsculas
     procesar(desencriptarMensaje, textArea.value);
 });
 

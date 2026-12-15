@@ -24,7 +24,9 @@ Aplicación web para encriptar y desencriptar texto desde el navegador. Todo se 
 
 ## Cómo funciona el cifrado
 
-Cada letra se reemplaza por un código:
+Se encriptan los caracteres imprimibles de ASCII: letras, números y signos. Cada uno se reemplaza por un código.
+
+Minúsculas:
 
 | a | b | c | d | e | f | g | h | i | j | k | l | m |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -34,17 +36,31 @@ Cada letra se reemplaza por un código:
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | j | k | l | m | n | o | p | q | r | b | s | t | a |
 
-Ejemplo:
+Mayúsculas, números y signos:
 
 ```text
-hola mundo  →  dkh1aEs iqjxk
+letra   A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+código  } ~ ! " # $ % & ' ( ) * + , - . / 0 2 3 4 5 6 7 8 9
+
+número  0 1 2 3 4 5 6 7 8 9
+código  S T U V W X Y Z [ \
+
+signo   ! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ ` { | } ~
+código  D E F G H I J K L M N O P Q R ] ^ _ ` u { | : ; < = > ? @ A B C
+```
+
+Ejemplos:
+
+```text
+hola mundo        →  dkh1aEs iqjxk
+Hola Mundo 2026!  →  &kh1aEs +qjxk USUYD
 ```
 
 Ten en cuenta que:
 
-- Al encriptar, las mayúsculas se convierten en minúsculas.
-- Los espacios, números, signos, la `ñ` y las letras con acento no cambian.
-- Al desencriptar sí se distinguen mayúsculas: el código `1aEs` debe escribirse exactamente así.
+- Se distinguen mayúsculas y minúsculas.
+- El espacio, la `ñ`, las letras con acento y los saltos de línea no cambian.
+- El `1` no es código de ningún carácter por sí solo, para que `1aEs` no se confunda al desencriptar.
 
 ## Tecnologías
 
