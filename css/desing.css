@@ -284,7 +284,6 @@ body {
 .Logo__header {
     width: clamp(13rem, 68vw, 17rem);
     padding: clamp(.25rem, 1.5vh, 1rem) 0;
-    cursor: pointer;
     user-select: none;
 }
 
@@ -292,6 +291,11 @@ body {
     display: block;
     width: 100%;
     height: auto;
+    overflow: visible;
+}
+
+.Logo__header rect {
+    cursor: pointer;
 }
 
 /* las letras son trazos, no rellenos: así se pueden deformar una en otra */
@@ -300,6 +304,7 @@ body {
     stroke: var(--fg);
     stroke-width: 6.5;
     stroke-linejoin: round;
+    pointer-events: none;
 }
 
 .contenedor__principal {
