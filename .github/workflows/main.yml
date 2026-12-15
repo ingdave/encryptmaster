@@ -1,4 +1,4 @@
-name: deploy defaults:
+name: deploy defaults
 
 # Cuándo se ejecuta
 on:
@@ -24,11 +24,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Configurar Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Empaquetar la app
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "."
       - name: Publicar
