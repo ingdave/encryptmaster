@@ -184,3 +184,22 @@ d.querySelectorAll('input[name="modo"]').forEach((opcion) => {
 });
 //el navegador puede recordar el modo elegido al recargar la página
 actualizarModo();
+
+//brinco al pulsar: se aplasta, salta y cae con un segundo rebote más corto
+const BRINCO = [
+    { transform: 'translateY(0) scale(1)' },
+    { transform: 'translateY(3px) scale(1.08, .86)', offset: .18 },
+    { transform: 'translateY(-14px) scale(.94, 1.08)', offset: .45 },
+    { transform: 'translateY(0) scale(1.05, .94)', offset: .68 },
+    { transform: 'translateY(-5px) scale(.99, 1.02)', offset: .84 },
+    { transform: 'translateY(0) scale(1)' },
+];
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+[btnEncriptar, btnDesencriptar, btnCopiar].forEach((boton) => {
+    boton.addEventListener('click', () => {
+        if (sinMovimiento.matches) return;
+        //'add' suma el brinco a la posición que ya tenga el botón, así no da un tirón
+        boton.animate(BRINCO, { duration: 550, easing: 'ease-out', composite: 'add' });
+    });
+});

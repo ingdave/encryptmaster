@@ -15,6 +15,8 @@
     --hex-panel: clamp(.55rem, 2.6vmin, .7rem);
     /* cuánto se reducen los del panel mientras se escribe (1 = tamaño completo) */
     --escala-escribiendo: .75;
+    /* se pasa un poco del destino y regresa: da el efecto de rebote */
+    --rebote: cubic-bezier(.34, 1.56, .64, 1);
 }
 
 body {
@@ -325,9 +327,10 @@ body {
 }
 
 .contenedor__uno {
+    --hueco: clamp(.75rem, 2vh, 1rem);
     display: flex;
     flex-direction: column;
-    gap: clamp(.75rem, 2vh, 1rem);
+    gap: var(--hueco);
     padding: 0rem .5rem;
     /* crece hasta 32rem; si las dos columnas no caben, se apilan */
     flex: 1 1 17rem;
@@ -352,6 +355,9 @@ body {
 }
 
 .contenedor__uno__modo label {
+    /* encima de la pastilla verde */
+    position: relative;
+    z-index: 1;
     flex: 1;
     padding: .3rem 1rem;
     border-radius: 24rem;
@@ -360,8 +366,22 @@ body {
     cursor: pointer;
 }
 
-.contenedor__uno__modo input:checked + label {
+/* pastilla verde que se desliza hasta el modo elegido */
+.contenedor__uno__modo::before {
+    content: "";
+    position: absolute;
+    top: .25rem;
+    bottom: .25rem;
+    left: .25rem;
+    /* lo que mide una etiqueta: la mitad, sin el relleno ni el hueco */
+    width: calc(50% - .375rem);
+    border-radius: 24rem;
     background-color: #0D870D;
+    transition: transform .45s var(--rebote);
+}
+
+.contenedor__uno__modo:has(#modo__Seguro:checked)::before {
+    transform: translateX(calc(100% + .25rem));
 }
 
 .contenedor__uno__modo input:focus-visible + label {
@@ -378,6 +398,27 @@ body {
     font-size: 1rem;
     color: #a4f0a5;
     outline: none;
+    /* display entra en la transición para que también se vea al ocultarse */
+    transition: height .35s ease, margin .35s ease, opacity .35s ease,
+        transform .35s ease, display .35s allow-discrete;
+}
+
+/* oculto no ocupa alto ni el hueco de la columna, así lo de abajo no salta */
+.contenedor__uno__contrasena.ocultarInfo {
+    height: 0;
+    margin-top: calc(-1 * var(--hueco));
+    opacity: 0;
+    transform: translateX(3rem);
+}
+
+/* punto de partida al aparecer: el mismo que el de oculto */
+@starting-style {
+    .contenedor__uno__contrasena {
+        height: 0;
+        margin-top: calc(-1 * var(--hueco));
+        opacity: 0;
+        transform: translateX(3rem);
+    }
 }
 
 .contenedor__uno__contrasena::placeholder {
@@ -589,8 +630,6 @@ body {
 
 .btnEncriptar:hover {
     background-color: #00ff8022;
-    transform: translateY(3px);
-    transition: all .5s ease;
 }
 
 .btnDesencriptar {
@@ -603,9 +642,7 @@ body {
 .btnDesencriptar:hover {
     background-color: #0D870D;
     color: rgb(255, 255, 255);
-    transform: translateY(3px);
-    transition: all .5s ease;
-    border: none;
+    border-color: #0D870D;
 }
 
 
@@ -635,9 +672,42 @@ body {
 .btn__copiar:hover {
     background-color: #0D870D;
     color: rgb(255, 255, 255);
-    transform: translateY(3px);
-    transition: all .5s ease;
-    border: none;
+}
+
+/* movimiento de los botones: suben al pasar el puntero y se hunden al pulsarlos.
+   El brinco del clic está en js/app.js */
+.btnEncriptar,
+.btnDesencriptar,
+.btn__copiar {
+    transition: transform .35s var(--rebote), background-color .3s ease,
+        color .3s ease, border-color .3s ease;
+}
+
+/* solo con ratón: en táctil el botón se quedaría levantado */
+@media (hover: hover) {
+    .btnEncriptar:hover,
+    .btnDesencriptar:hover,
+    .btn__copiar:hover {
+        transform: translateY(-5px);
+    }
+}
+
+.btnEncriptar:active,
+.btnDesencriptar:active,
+.btn__copiar:active {
+    transform: translateY(2px) scale(.93);
+    transition-duration: .08s;
+}
+
+/* quien pide menos movimiento en su sistema no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+    .contenedor__uno__modo::before,
+    .contenedor__uno__contrasena,
+    .btnEncriptar,
+    .btnDesencriptar,
+    .btn__copiar {
+        transition: none;
+    }
 }
 
 
