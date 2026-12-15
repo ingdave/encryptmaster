@@ -13,6 +13,8 @@
     --hex: clamp(.75rem, 4vmin, 1rem);
     /* los del panel derecho son más pequeños que los del preloader */
     --hex-panel: clamp(.55rem, 2.6vmin, .7rem);
+    /* cuánto se reducen los del panel mientras se escribe (1 = tamaño completo) */
+    --escala-escribiendo: .75;
 }
 
 body {
@@ -280,9 +282,24 @@ body {
 
 
 .Logo__header {
-    width: clamp(10rem, 40vw, 13rem);
-    height: auto;
+    width: clamp(13rem, 68vw, 17rem);
     padding: clamp(.25rem, 1.5vh, 1rem) 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.Logo__header svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* las letras son trazos, no rellenos: así se pueden deformar una en otra */
+.Logo__header path {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 6.5;
+    stroke-linejoin: round;
 }
 
 .contenedor__principal {
@@ -325,6 +342,8 @@ body {
     color: #a4f0a5;
     outline: none;
     transition: all .2s;
+    /* sin el tirador blanco de la esquina */
+    resize: none;
 
 }
 
@@ -337,9 +356,35 @@ body {
     background-color: rgba(255, 255, 255, .18);
 }
 
+/* scroll del cuadro de texto: sin fondo, solo se ve una bolita que baja */
 .contendor__uno__cajaTexto::-webkit-scrollbar {
-    background: #258101;
-    box-shadow: 0 0 2px 1px green;
+    width: 18px;
+    background: transparent;
+}
+
+.contendor__uno__cajaTexto::-webkit-scrollbar-track {
+    background: transparent;
+    /* que la bolita no choque con las esquinas redondeadas */
+    margin-block: 8px;
+}
+
+.contendor__uno__cajaTexto::-webkit-scrollbar-thumb {
+    /* la barra es invisible salvo un círculo en su centro */
+    background: radial-gradient(circle, #a4f0a5 0 5px, transparent 6px);
+    min-height: 18px;
+}
+
+.contendor__uno__cajaTexto::-webkit-scrollbar-thumb:hover,
+.contendor__uno__cajaTexto::-webkit-scrollbar-thumb:active {
+    background: radial-gradient(circle, #ffffff 0 5px, transparent 6px);
+}
+
+/* Firefox no permite dibujar la bolita: usa una barra fina sin fondo */
+@supports not selector(::-webkit-scrollbar) {
+    .contendor__uno__cajaTexto {
+        scrollbar-width: thin;
+        scrollbar-color: #a4f0a5 transparent;
+    }
 }
 
 
@@ -398,7 +443,7 @@ body {
 
 /* al escribir se encoge y se desplaza hacia arriba */
 .contenedor__dos__cargador--pequeno {
-    transform: translateY(calc(-.5rem - .75 * var(--tamano-texto))) scale(.4);
+    transform: translateY(calc(-.5rem - .75 * var(--tamano-texto))) scale(var(--escala-escribiendo));
 }
 
 .contenedor__dos__cargador .hexagon__group {
@@ -410,7 +455,7 @@ body {
 /* el texto aparece cuando los hexágonos ya le dejaron sitio */
 .contenedor__dos__cargador--pequeno ~ .parrafo__Encriptado {
     /* baja el texto para que hexágonos y texto queden centrados como grupo */
-    transform: translateY(calc(3.2 * var(--hex-panel) + .5rem));
+    transform: translateY(calc(8 * var(--escala-escribiendo) * var(--hex-panel) + .5rem));
     animation: aparecer .4s ease .3s both;
 }
 

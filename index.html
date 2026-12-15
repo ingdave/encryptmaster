@@ -64,7 +64,12 @@
         </div>
     </div>
     <main class="contenedor__principal container-fluid ocultar d-flex flex-column justify-content-center align-items-center" id="contenido">
-        <img class="Logo__header" src="asset/qrcode.png" alt="EncryptMaster">
+        <!-- js/logo.js dibuja las letras dentro del <g> -->
+        <div class="Logo__header" id="logo">
+            <svg role="img" aria-label="EncryptMaster">
+                <g transform="skewX(-22)"></g>
+            </svg>
+        </div>
         <div class="contenedor__secciones">
             <section class="contenedor__uno">
                 <div class="contenedor__uno__textArea">
@@ -94,6 +99,9 @@
         </div>
     </main>
     <script src="js/controler.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/MorphSVGPlugin.min.js" integrity="sha384-D/iaHaqUikMvdBo5eXXSbjpM4dcKQQvKZ+2tSVwkkHtuGBMGF0NbCY0I2vHTMWSo" crossorigin="anonymous"></script>
+    <script src="js/logo.js"></script>
 </body>
 
 </html>
