@@ -18,6 +18,9 @@ const textArea = d.getElementById('caja__Texto');
 const cargador = d.getElementById('cargador');
 const contenedorCopiar = d.getElementById('btnCopiarDisable');
 const textoResultado = d.getElementById('parrafo__Resultado');
+const opcionSegura = d.getElementById('modo__Seguro');
+const inputContrasena = d.getElementById('contrasena');
+const textoAlerta = d.getElementById('texto__Alerta');
 
 //reutiliza los hexágonos del preloader como animación de espera del panel
 d.querySelectorAll('#preloader .hexagon__group').forEach((grupo) => {
@@ -26,6 +29,8 @@ d.querySelectorAll('#preloader .hexagon__group').forEach((grupo) => {
 
 let ultimaAccionFueEncriptar = false;
 let temporizadorCopiado;
+//cambia con cada acción o tecla, para descartar un resultado del modo seguro que llegue tarde
+let turno = 0;
 
 //los 95 caracteres imprimibles de ASCII, del espacio a "~"
 const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
@@ -55,14 +60,20 @@ const llavesInversas = Object.fromEntries(
     Object.entries(llaves).map(([caracter, codigo]) => [codigo, caracter])
 );
 
+//marca invisible que distingue un texto encriptado de uno normal
+const MARCA = '⁣';
+
 //Logica para encriptar mensaje: lo que no está en la tabla (ñ, acentos, saltos de línea) se queda igual
 function encriptarMensaje(mensaje) {
-    return Array.from(mensaje, (caracter) => llaves[caracter] ?? caracter).join('');
+    return MARCA + Array.from(mensaje, (caracter) => llaves[caracter] ?? caracter).join('');
 }
 
 //Logica para desencriptar mensaje: "1aEs" es el único código de varios caracteres
 function desencriptarMensaje(mensaje) {
-    return mensaje.replace(/1aEs|[\s\S]/g, (codigo) => llavesInversas[codigo] ?? codigo);
+    //sin la marca no está encriptado: se deja tal cual
+    if (!mensaje.includes(MARCA)) return mensaje;
+    //solo se quita una marca, así un texto encriptado dos veces se desencripta en dos pasos
+    return mensaje.replace(MARCA, '').replace(/1aEs|[\s\S]/g, (codigo) => llavesInversas[codigo] ?? codigo);
 }
 
 //un solo lugar decide qué se ve en el panel derecho: 'vacio', 'escribiendo' o 'resultado'
@@ -79,11 +90,47 @@ function mostrarPanel(estado, texto = '') {
 }
 
 function procesar(transformar, mensaje) {
+    turno++;
     if (!mensaje.trim()) {
         mostrarPanel('vacio');
         return;
     }
     mostrarPanel('resultado', transformar(mensaje));
+}
+
+//igual que procesar, pero con contraseña y esperando al navegador
+async function procesarSeguro(transformar, mensaje, avisoEspera, avisoError) {
+    const miTurno = ++turno;
+    if (!mensaje.trim()) {
+        mostrarPanel('vacio');
+        return;
+    }
+    //los avisos usan el estado 'escribiendo' para que no aparezca el botón Copiar
+    if (!window.crypto?.subtle) {
+        mostrarPanel('escribiendo', 'El modo seguro necesita HTTPS o localhost');
+        return;
+    }
+    if (!inputContrasena.value) {
+        mostrarPanel('escribiendo', 'Escribe la contraseña');
+        inputContrasena.focus();
+        return;
+    }
+    mostrarPanel('escribiendo', avisoEspera);
+    try {
+        const resultado = await transformar(mensaje, inputContrasena.value);
+        if (miTurno === turno) mostrarPanel('resultado', resultado);
+    } catch (error) {
+        console.error(avisoError, error);
+        if (miTurno === turno) mostrarPanel('escribiendo', avisoError);
+    }
+}
+
+function actualizarModo() {
+    const seguro = opcionSegura.checked;
+    inputContrasena.classList.toggle('ocultarInfo', !seguro);
+    textoAlerta.textContent = seguro
+        ? 'Si olvidas la contraseña, no se recupera'
+        : 'La ñ y los acentos no se encriptan';
 }
 
 async function copiarAlPortapapeles() {
@@ -102,6 +149,7 @@ async function copiarAlPortapapeles() {
 }
 
 textArea.addEventListener('input', () => {
+    turno++;
     if (!textArea.value.trim()) {
         mostrarPanel('vacio');
         return;
@@ -111,12 +159,28 @@ textArea.addEventListener('input', () => {
 
 btnEncriptar.addEventListener('click', () => {
     ultimaAccionFueEncriptar = true;
-    procesar(encriptarMensaje, textArea.value);
+    if (opcionSegura.checked) {
+        procesarSeguro(cifrarConContrasena, textArea.value, 'Cifrando texto', 'No se pudo encriptar');
+    } else {
+        procesar(encriptarMensaje, textArea.value);
+    }
 });
 
 btnDesencriptar.addEventListener('click', () => {
     ultimaAccionFueEncriptar = false;
-    procesar(desencriptarMensaje, textArea.value);
+    //para desencriptar manda el formato del texto, no el modo elegido
+    if (textArea.value.trim().startsWith(PREFIJO_SEGURO)) {
+        opcionSegura.checked = true;
+        actualizarModo();
+        procesarSeguro(descifrarConContrasena, textArea.value, 'Descifrando texto', 'Contraseña incorrecta o texto dañado');
+    } else {
+        procesar(desencriptarMensaje, textArea.value);
+    }
 });
 
 btnCopiar.addEventListener('click', copiarAlPortapapeles);
+d.querySelectorAll('input[name="modo"]').forEach((opcion) => {
+    opcion.addEventListener('change', actualizarModo);
+});
+//el navegador puede recordar el modo elegido al recargar la página
+actualizarModo();

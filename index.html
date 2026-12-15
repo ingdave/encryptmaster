@@ -72,12 +72,20 @@
         </div>
         <div class="contenedor__secciones">
             <section class="contenedor__uno">
+                <fieldset class="contenedor__uno__modo">
+                    <legend class="visually-hidden">Modo de cifrado</legend>
+                    <input type="radio" name="modo" id="modo__Juego" checked>
+                    <label for="modo__Juego">Juego</label>
+                    <input type="radio" name="modo" id="modo__Seguro">
+                    <label for="modo__Seguro">Seguro</label>
+                </fieldset>
                 <div class="contenedor__uno__textArea">
                     <textarea class="contendor__uno__cajaTexto" id="caja__Texto" name="text" placeholder="Ingrese texto aqui" aria-label="Texto a encriptar o desencriptar"></textarea>
                 </div>
+                <input type="password" class="contenedor__uno__contrasena ocultarInfo" id="contrasena" placeholder="Contraseña" aria-label="Contraseña" autocomplete="off">
                 <div class="contenedor__uno__alerta">
                     <img class="logo__Alert" src="asset/alert.svg" alt="icono de alerta">
-                    <p class="contenedor__uno__alerta__parrafo__Uno">La ñ y los acentos no se encriptan</p>
+                    <p class="contenedor__uno__alerta__parrafo__Uno" id="texto__Alerta">La ñ y los acentos no se encriptan</p>
                 </div>
                 <div class="contenedor__uno__botonesDeAccion">
                     <button type="button" class="btnEncriptar" id="btnEncriptar">Encriptar</button>
@@ -98,6 +106,7 @@
             </section>
         </div>
     </main>
+    <script src="js/cifrado-seguro.js"></script>
     <script src="js/app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/MorphSVGPlugin.min.js" integrity="sha384-D/iaHaqUikMvdBo5eXXSbjpM4dcKQQvKZ+2tSVwkkHtuGBMGF0NbCY0I2vHTMWSo" crossorigin="anonymous"></script>
