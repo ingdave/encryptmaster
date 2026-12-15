@@ -80,12 +80,12 @@
                     <label for="modo__Seguro">Seguro</label>
                 </fieldset>
                 <div class="contenedor__uno__textArea">
-                    <textarea class="contendor__uno__cajaTexto" id="caja__Texto" name="text" placeholder="Ingrese texto aqui" aria-label="Texto a encriptar o desencriptar"></textarea>
+                    <textarea class="contendor__uno__cajaTexto" id="caja__Texto" name="text" placeholder="Escribe o pega aquí el texto que quieres encriptar o desencriptar" aria-label="Texto a encriptar o desencriptar"></textarea>
                 </div>
-                <input type="password" class="contenedor__uno__contrasena ocultarInfo" id="contrasena" placeholder="Contraseña" aria-label="Contraseña" autocomplete="off">
+                <input type="password" class="contenedor__uno__contrasena ocultarInfo" id="contrasena" placeholder="Escribe tu contraseña secreta" aria-label="Contraseña" autocomplete="off">
                 <div class="contenedor__uno__alerta">
                     <img class="logo__Alert" src="asset/alert.svg" alt="icono de alerta">
-                    <p class="contenedor__uno__alerta__parrafo__Uno" id="texto__Alerta">La ñ y los acentos no se encriptan</p>
+                    <p class="contenedor__uno__alerta__parrafo__Uno" id="texto__Alerta">No guardes secretos: cualquiera puede leerlo</p>
                 </div>
                 <div class="contenedor__uno__botonesDeAccion">
                     <button type="button" class="btnEncriptar" id="btnEncriptar">Encriptar</button>
@@ -96,9 +96,11 @@
             <section class="contenedor__dos">
                 <!-- js/app.js copia aquí los hexágonos del preloader -->
                 <div class="contenedor__dos__cargador" id="cargador" role="img" aria-label="Animación de espera"></div>
-                <div id="parrafo__Encriptado" class="parrafo__Encriptado">
-                    <p id="parrafo__Resultado" class="parrafo__Resultado" aria-live="polite"></p>
+                <div id="parrafo__Encriptado" class="parrafo__Encriptado" aria-live="polite">
+                    <p id="nota__Resultado" class="parrafo__Nota"></p>
+                    <p id="parrafo__Resultado" class="parrafo__Resultado"></p>
                 </div>
+                <p class="contenedor__dos__guia" id="guia__Vacia">Tu resultado aparecerá aquí</p>
                 <div id="btnCopiarDisable" class="contenedor__btnCopiarDisable">
                     <button type="button" class="btn__copiar" id="btn__copiar">Copiar</button>
                 </div>

@@ -21,13 +21,14 @@ const textoResultado = d.getElementById('parrafo__Resultado');
 const opcionSegura = d.getElementById('modo__Seguro');
 const inputContrasena = d.getElementById('contrasena');
 const textoAlerta = d.getElementById('texto__Alerta');
+const notaResultado = d.getElementById('nota__Resultado');
+const guiaVacia = d.getElementById('guia__Vacia');
 
 //reutiliza los hexágonos del preloader como animación de espera del panel
 d.querySelectorAll('#preloader .hexagon__group').forEach((grupo) => {
     cargador.append(grupo.cloneNode(true));
 });
 
-let ultimaAccionFueEncriptar = false;
 let temporizadorCopiado;
 //cambia con cada acción o tecla, para descartar un resultado del modo seguro que llegue tarde
 let turno = 0;
@@ -77,51 +78,80 @@ function desencriptarMensaje(mensaje) {
 }
 
 //un solo lugar decide qué se ve en el panel derecho: 'vacio', 'escribiendo' o 'resultado'
-function mostrarPanel(estado, texto = '') {
+function mostrarPanel(estado, texto = '', nota = '') {
     const hayResultado = estado === 'resultado';
 
     //grande mientras está vacío, pequeño al escribir y oculto con el resultado
     cargador.classList.toggle('ocultarInfo', hayResultado);
     cargador.classList.toggle('contenedor__dos__cargador--pequeno', estado === 'escribiendo');
+    guiaVacia.classList.toggle('ocultarInfo', estado !== 'vacio');
     //solo se reescribe si cambia, para que el lector de pantalla no lo repita en cada tecla
+    if (notaResultado.textContent !== nota) notaResultado.textContent = nota;
     if (textoResultado.textContent !== texto) textoResultado.textContent = texto;
     contenedorCopiar.classList.toggle('contenedor__btnCopiarEnable', hayResultado);
     contenedorCopiar.classList.toggle('contenedor__btnCopiarDisable', !hayResultado);
 }
 
-function procesar(transformar, mensaje) {
-    turno++;
-    if (!mensaje.trim()) {
+const hayResultado = () => contenedorCopiar.classList.contains('contenedor__btnCopiarEnable');
+
+//dice cuál es el siguiente paso según lo que haya en el cuadro
+function mostrarGuia() {
+    const texto = textArea.value.trim();
+    if (!texto) {
         mostrarPanel('vacio');
         return;
     }
-    mostrarPanel('resultado', transformar(mensaje));
+    const conClave = texto.startsWith(PREFIJO_SEGURO);
+    const accion = conClave || texto.includes(MARCA) ? 'Desencriptar' : 'Encriptar';
+    const pideClave = conClave || (accion === 'Encriptar' && opcionSegura.checked);
+    mostrarPanel('escribiendo', pideClave && !inputContrasena.value
+        ? `Escribe la contraseña y pulsa ${accion}`
+        : `Ahora pulsa ${accion}`);
+}
+
+function pedirTexto() {
+    mostrarPanel('escribiendo', 'Primero escribe o pega un texto');
+    textArea.focus();
+}
+
+function procesar(transformar, mensaje, nota) {
+    turno++;
+    if (!mensaje.trim()) {
+        pedirTexto();
+        return;
+    }
+    mostrarPanel('resultado', transformar(mensaje), nota);
 }
 
 //igual que procesar, pero con contraseña y esperando al navegador
-async function procesarSeguro(transformar, mensaje, avisoEspera, avisoError) {
+async function procesarSeguro(transformar, mensaje) {
     const miTurno = ++turno;
+    const encriptando = transformar === cifrarConContrasena;
     if (!mensaje.trim()) {
-        mostrarPanel('vacio');
+        pedirTexto();
         return;
     }
     //los avisos usan el estado 'escribiendo' para que no aparezca el botón Copiar
     if (!window.crypto?.subtle) {
-        mostrarPanel('escribiendo', 'El modo seguro necesita HTTPS o localhost');
+        mostrarPanel('escribiendo', 'Para el modo Seguro, abre la página con HTTPS');
         return;
     }
     if (!inputContrasena.value) {
-        mostrarPanel('escribiendo', 'Escribe la contraseña');
+        mostrarPanel('escribiendo', `Escribe la contraseña y pulsa ${encriptando ? 'Encriptar' : 'Desencriptar'}`);
         inputContrasena.focus();
         return;
     }
-    mostrarPanel('escribiendo', avisoEspera);
+    mostrarPanel('escribiendo', encriptando ? 'Encriptando…' : 'Desencriptando…');
     try {
         const resultado = await transformar(mensaje, inputContrasena.value);
-        if (miTurno === turno) mostrarPanel('resultado', resultado);
+        const nota = encriptando ? 'Listo. Envía la contraseña por otro medio' : 'Texto desencriptado';
+        if (miTurno === turno) mostrarPanel('resultado', resultado, nota);
     } catch (error) {
-        console.error(avisoError, error);
-        if (miTurno === turno) mostrarPanel('escribiendo', avisoError);
+        const aviso = encriptando
+            ? 'No se pudo encriptar. Inténtalo de nuevo'
+            : 'No se abrió: revisa la contraseña o el texto';
+        console.error(aviso, error);
+        if (miTurno === turno) mostrarPanel('escribiendo', aviso);
     }
 }
 
@@ -129,8 +159,8 @@ function actualizarModo() {
     const seguro = opcionSegura.checked;
     inputContrasena.classList.toggle('ocultarInfo', !seguro);
     textoAlerta.textContent = seguro
-        ? 'Si olvidas la contraseña, no se recupera'
-        : 'La ñ y los acentos no se encriptan';
+        ? 'Sin la contraseña nadie podrá leerlo, ni tú'
+        : 'No guardes secretos: cualquiera puede leerlo';
 }
 
 async function copiarAlPortapapeles() {
@@ -139,7 +169,7 @@ async function copiarAlPortapapeles() {
         await navigator.clipboard.writeText(textoResultado.textContent);
     } catch (error) {
         console.error('No se pudo copiar:', error);
-        aviso = 'No se pudo copiar';
+        aviso = 'Cópialo a mano';
     }
     btnCopiar.textContent = aviso;
     clearTimeout(temporizadorCopiado);
@@ -150,37 +180,39 @@ async function copiarAlPortapapeles() {
 
 textArea.addEventListener('input', () => {
     turno++;
-    if (!textArea.value.trim()) {
-        mostrarPanel('vacio');
-        return;
-    }
-    mostrarPanel('escribiendo', ultimaAccionFueEncriptar ? 'Descifrando texto' : 'Cifrando texto');
+    mostrarGuia();
+});
+
+inputContrasena.addEventListener('input', () => {
+    if (!hayResultado()) mostrarGuia();
 });
 
 btnEncriptar.addEventListener('click', () => {
-    ultimaAccionFueEncriptar = true;
     if (opcionSegura.checked) {
-        procesarSeguro(cifrarConContrasena, textArea.value, 'Cifrando texto', 'No se pudo encriptar');
+        procesarSeguro(cifrarConContrasena, textArea.value);
     } else {
-        procesar(encriptarMensaje, textArea.value);
+        procesar(encriptarMensaje, textArea.value, 'Listo. Cópialo y envíalo');
     }
 });
 
 btnDesencriptar.addEventListener('click', () => {
-    ultimaAccionFueEncriptar = false;
     //para desencriptar manda el formato del texto, no el modo elegido
     if (textArea.value.trim().startsWith(PREFIJO_SEGURO)) {
         opcionSegura.checked = true;
         actualizarModo();
-        procesarSeguro(descifrarConContrasena, textArea.value, 'Descifrando texto', 'Contraseña incorrecta o texto dañado');
+        procesarSeguro(descifrarConContrasena, textArea.value);
     } else {
-        procesar(desencriptarMensaje, textArea.value);
+        const nota = textArea.value.includes(MARCA) ? 'Texto desencriptado' : 'Este texto no está encriptado';
+        procesar(desencriptarMensaje, textArea.value, nota);
     }
 });
 
 btnCopiar.addEventListener('click', copiarAlPortapapeles);
 d.querySelectorAll('input[name="modo"]').forEach((opcion) => {
-    opcion.addEventListener('change', actualizarModo);
+    opcion.addEventListener('change', () => {
+        actualizarModo();
+        if (!hayResultado()) mostrarGuia();
+    });
 });
 //el navegador puede recordar el modo elegido al recargar la página
 actualizarModo();

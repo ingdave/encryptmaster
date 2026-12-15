@@ -590,6 +590,38 @@ body {
     /* Agrega una barra de desplazamiento si el contenido es demasiado grande */
 }
 
+/* línea que explica el resultado */
+.parrafo__Nota {
+    margin: 0;
+    padding-top: .5rem;
+    font-size: .9rem;
+    font-weight: 600;
+    text-align: center;
+    color: #0D870D;
+}
+
+.parrafo__Nota:empty {
+    display: none;
+}
+
+/* al pie del panel vacío, debajo de los hexágonos */
+.contenedor__dos__guia {
+    position: absolute;
+    bottom: .4rem;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0 1rem;
+    font-size: .9rem;
+    text-align: center;
+    color: #0D870D;
+}
+
+/* los avisos van más chicos que el resultado, para que quepan bajo los hexágonos */
+.contenedor__dos__cargador--pequeno ~ .parrafo__Encriptado .parrafo__Resultado {
+    font-size: clamp(1rem, .95rem + .3vw, 1.2rem);
+}
+
 .parrafo__Resultado {
     /* sin el margen inferior de Bootstrap, que descentraba el contenido */
     margin: 0;
@@ -714,6 +746,10 @@ body {
 
 /* móvil (una sola columna): todo cabe en la pantalla y el panel ocupa lo que sobra */
 @media (max-width: 641px) {
+    .parrafo__Resultado {
+        padding: .5rem 0;
+    }
+
     .contenedor__principal {
         height: 100dvh;
         /* en pantallas muy bajas se permite hacer scroll */
