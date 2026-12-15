@@ -11,7 +11,7 @@ Aplicación web para encriptar y desencriptar texto desde el navegador. Todo se 
 **[Abrir la aplicación](https://ingdave.github.io/EncryptMaster/)**
 
 > [!WARNING]
-> EncryptMaster es un proyecto de práctica. El modo **Juego** usa una sustitución fija y visible en el código, así que **no protege información sensible** como contraseñas o datos personales. Para ocultar un texto de verdad, usa el modo **Seguro** con una contraseña larga.
+> EncryptMaster es un proyecto de práctica. El modo **Inseguro** usa una sustitución fija y visible en el código, así que **no protege información sensible** como contraseñas o datos personales. Para ocultar un texto de verdad, usa el modo **Seguro** con una contraseña larga.
 
 ## Características
 
@@ -25,7 +25,7 @@ Aplicación web para encriptar y desencriptar texto desde el navegador. Todo se 
 
 ## Cómo se usa
 
-1. Elige el modo **Juego** o **Seguro**. En el modo seguro escribe también una contraseña.
+1. Elige el modo **Inseguro** o **Seguro**. En el modo seguro escribe también una contraseña.
 2. Escribe o pega tu texto en el cuadro.
 3. Pulsa **Encriptar** o **Desencriptar**.
 4. Pulsa **Copiar** para llevar el resultado al portapapeles.
@@ -39,7 +39,7 @@ Aplicación web para encriptar y desencriptar texto desde el navegador. Todo se 
 - La protección depende de la contraseña: una corta o común se puede adivinar probando.
 - El navegador solo permite este modo si la página está en HTTPS, en `localhost` o abierta como archivo local.
 
-## Cómo funciona el modo juego
+## Cómo funciona el modo inseguro
 
 Se encriptan los caracteres imprimibles de ASCII: letras, números y signos. Cada uno se reemplaza por un código.
 
