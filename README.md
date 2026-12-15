@@ -12,6 +12,7 @@ Aplicación web para encriptar y desencriptar texto desde el navegador. Todo se 
 - Encriptado y desencriptado de texto.
 - Botón para copiar el resultado, con aviso de confirmación.
 - Animación de hexágonos al cargar y mientras escribes.
+- Logo en SVG que se encripta al pasar el puntero.
 - Diseño adaptable a escritorio y móvil.
 - Etiquetas para lectores de pantalla.
 
@@ -51,3 +52,4 @@ Ten en cuenta que:
 - CSS3
 - JavaScript, sin frameworks ni paso de compilación
 - [Bootstrap 5.3.8](https://getbootstrap.com/) (solo CSS, cargado desde CDN)
+- [GSAP 3.15.1](https://gsap.com/) con MorphSVGPlugin, para la animación del logo (desde CDN)
