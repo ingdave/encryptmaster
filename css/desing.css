@@ -1,34 +1,37 @@
 /**reset document html*/
-* {
-    border: 0;
-    margin: 0;
-    padding: 0;
-}
-
 :root {
     --bg-general: linear-gradient(to right, #000000, #0f9b0f);
     /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
     --bg: #e2e3e6;
     --fg: #ffffff;
     --dur: 8s;
+    /* medidas fluidas: clamp(mínimo, preferido según la pantalla, máximo) */
+    /* mismo tamaño de letra en el cuadro de texto y en el panel derecho */
+    --tamano-texto: clamp(1.1rem, 1rem + .6vw, 1.5rem);
+    --separacion: clamp(1rem, 4vw, 3rem);
+    /* unidades de las que depende el tamaño de los hexágonos */
+    --hex: clamp(.75rem, 4vmin, 1rem);
+    /* los del panel derecho son más pequeños que los del preloader */
+    --hex-panel: clamp(.55rem, 2.6vmin, .7rem);
 }
 
 body {
     background: var(--bg-general);
 }
 
-main {
-    display: flex;
-    justify-content: space-evenly;
-    margin: 0rem 1rem;
+/*configuraciones de contenedores*/
+.ocultar,
+.ocultar.d-flex {
+    /* d-flex de Bootstrap también lleva !important y se carga después:
+       solo se le gana con un selector de dos clases */
+    display: none !important;
 }
 
-.ocultar {
+.ocultarInfo {
     display: none;
-    opacity: 0;
 }
 
-/** preloader configurations*/
+/**configuraciones de preloader*/
 .contenedor__preloader {
     background: var(--bg-general);
     color: var(--fg);
@@ -37,7 +40,8 @@ main {
     align-content: center;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    height: 100dvh;
+    min-height: 100dvh;
+    font-size: var(--hex);
 }
 
 .hexagon {
@@ -100,7 +104,6 @@ main {
     animation-duration: var(--dur);
     animation-iteration-count: infinite;
     animation-timing-function: linear;
-    /*animation-play-state: paused;*/
     width: 0.2em;
     height: 0.2em;
 }
@@ -150,14 +153,6 @@ main {
 .hexagon__sector:after {
     transform: rotate(-150deg)
 }
-
-/* Dark theme 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #17181c;
-		--fg: #e3e4e8;
-	}
-}*/
 
 /* Animations */
 @keyframes moveOut1 {
@@ -279,49 +274,70 @@ main {
         width: 2.4em;
     }
 }
+
 /* fin loader de carga*/
 
 
 
-main input {
-    cursor: pointer;
+.Logo__header {
+    width: clamp(10rem, 40vw, 13rem);
+    height: auto;
+    padding: clamp(.25rem, 1.5vh, 1rem) 0;
 }
 
-.logo img {
-    width: 280px;
-    align-items: left;
-    padding: 1rem 2.3rem;
+.contenedor__principal {
+    min-height: 100dvh;
+    gap: clamp(.75rem, 3vh, 1.5rem);
+    padding-block: clamp(.75rem, 3vh, 1.5rem);
+}
+
+/* sin clases de Bootstrap: llevan !important y no se podrían cambiar en móvil */
+.contenedor__secciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 60rem;
+    gap: var(--separacion);
 }
 
 .contenedor__uno {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(.75rem, 2vh, 1rem);
     padding: 0rem .5rem;
+    /* crece hasta 32rem; si las dos columnas no caben, se apilan */
+    flex: 1 1 17rem;
+    max-width: 32rem;
+    min-width: 0;
 }
 
 .contenedor__uno .contenedor__uno__textArea .contendor__uno__cajaTexto {
-    width: 100dvh;
-    height: 340px;
+    width: 100%;
+    height: clamp(10rem, 47vh, 21.25rem);
     max-width: 32rem;
     border-radius: 10px;
-    padding: 1.5rem;
-    background-color: #244cff07;
+    padding: clamp(.75rem, 2.5vw, 1.5rem);
+    background-color: rgba(255, 255, 255, .1);
     border: none;
-    font-size: 1.1rem;
+    font-size: var(--tamano-texto);
     color: #a4f0a5;
     outline: none;
     transition: all .2s;
-    
+
 }
 
-.contenedor__uno__textArea .contendor__Uno__cajaTexto::placeholder {
+.contenedor__uno__textArea .contendor__uno__cajaTexto::placeholder {
     color: #98d484;
 }
 
-.contenedor__uno__textArea .contendor__Uno__cajaTexto:hover {
+.contenedor__uno__textArea .contendor__uno__cajaTexto:hover {
     border: none;
-    background-color: #94cc8a54;
+    background-color: rgba(255, 255, 255, .18);
 }
 
-.contendor__uno__cajaTexto::-webkit-scrollbar{
+.contendor__uno__cajaTexto::-webkit-scrollbar {
     background: #258101;
     box-shadow: 0 0 2px 1px green;
 }
@@ -330,7 +346,6 @@ main input {
 .contenedor__uno__alerta .logo__Alert {
     width: 20px;
     height: 20px;
-    padding: .5rem 0rem;
 }
 
 .contenedor__uno__alerta {
@@ -341,30 +356,68 @@ main input {
 }
 
 .contenedor__uno__alerta .contenedor__uno__alerta__parrafo__Uno {
-    font-size: 1.2rem;
-    padding: .5rem 0rem;
+    font-size: clamp(.95rem, .85rem + .4vw, 1.2rem);
+    margin: 0;
     padding-left: .5rem;
 }
 
+.contenedor__uno__botonesDeAccion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+}
+
 .contenedor__dos {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     background-color: white;
-    border-radius: 25px;
-    width: 100dvh;
-    height: 480px;
-    max-width: 20rem;
+    border-radius: clamp(1rem, 3vw, 25px);
+    /* ancho base definido para que no salte de sitio al cambiar su texto */
+    flex: 0 1 20rem;
+    max-width: 100%;
+    height: clamp(16rem, 66vh, 30rem);
+    padding: 1rem 0;
 }
 
-.contenedor__dos .parrafo__Dos,
-h3 {
-    display: flex;
-    text-align: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    padding: 0rem 1rem 1rem 1rem;
+/* hexágonos del preloader reutilizados dentro del panel blanco */
+.contenedor__dos__cargador {
+    /* centrado sobre el panel, sin empujar al texto */
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    font-size: var(--hex-panel);
+    width: 16em;
+    height: 16em;
+    color: #0D870D;
+    transition: transform .6s ease;
+}
+
+/* al escribir se encoge y se desplaza hacia arriba */
+.contenedor__dos__cargador--pequeno {
+    transform: translateY(calc(-.5rem - .75 * var(--tamano-texto))) scale(.4);
+}
+
+.contenedor__dos__cargador .hexagon__group {
+    inset: 0;
+    width: auto;
+    height: auto;
+}
+
+/* el texto aparece cuando los hexágonos ya le dejaron sitio */
+.contenedor__dos__cargador--pequeno ~ .parrafo__Encriptado {
+    /* baja el texto para que hexágonos y texto queden centrados como grupo */
+    transform: translateY(calc(3.2 * var(--hex-panel) + .5rem));
+    animation: aparecer .4s ease .3s both;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+    }
 }
 
 .contenedor__dos__muneco {
@@ -374,27 +427,40 @@ h3 {
     width: 300px;
 }
 
-.contenedor__dos__parrafo {
-    text-align: center;
+.contenedor__dos__muneco_animation {
+    display: flex;
+    margin: 20px 15px;
+    padding: 0;
 }
 
-.ocultarInfo {
-    display: none;
-}
+
 
 .parrafo__Encriptado {
-    z-index:1;
+    z-index: 1;
     margin: 0;
-    width: 22dvh; /* Ajusta este valor según tus necesidades */
-    height: 15dvh; /* Ajusta este valor según tus necesidades */
-    overflow: auto; /* Agrega una barra de desplazamiento si el contenido es demasiado grande */
+    width: 100%;
+    /* se ajusta al alto del panel; si el texto no cabe, hace scroll */
+    min-height: 0;
+    padding: 0 1rem;
+    overflow: auto;
+    /* Agrega una barra de desplazamiento si el contenido es demasiado grande */
 }
 
 .parrafo__Resultado {
-    padding: 2rem 0rem;
-    font-size: 1.5rem;
+    /* sin el margen inferior de Bootstrap, que descentraba el contenido */
+    margin: 0;
+    padding: 1rem 0rem;
+    font-size: var(--tamano-texto);
     text-align: center;
+    white-space: pre-wrap;
+    /* respeta los saltos de línea del texto original */
+    overflow-wrap: anywhere;
+    /* parte las palabras muy largas */
+}
 
+/* sin texto no ocupa espacio, así la animación queda centrada */
+.parrafo__Resultado:empty {
+    display: none;
 }
 
 .contenedor__dos__muneco img {
@@ -403,15 +469,19 @@ h3 {
 }
 
 
+.btnEncriptar,
+.btnDesencriptar {
+    flex: 1 1 8rem;
+    max-width: 15rem;
+    height: clamp(2.6rem, 6vh, 3rem);
+    font-size: clamp(1rem, .9rem + .4vw, 1.2rem);
+}
+
 .btnEncriptar {
-    width: 15rem;
-    height: 3rem;
     border-radius: 24px;
     border: none;
     background-color: #0D870D;
     color: #ffffff;
-    font-size: 1.2rem;
-    margin-right: 1rem;
 }
 
 .btnEncriptar:hover {
@@ -421,13 +491,10 @@ h3 {
 }
 
 .btnDesencriptar {
-    width: 15rem;
-    height: 3rem;
     border-radius: 3rem;
-    border: 1px solid #0D870D;
+    border: 1px solid #ffffff;
     background-color: #0a387100;
-    color: #0D870D;
-    font-size: 1.2rem;
+    color: #ffffff;
 }
 
 .btnDesencriptar:hover {
@@ -448,12 +515,13 @@ h3 {
 .contenedor__btnCopiarEnable {
     padding: 1rem;
     display: flex;
-
+    justify-content: center;
+    width: 100%;
 }
 
 .btn__copiar {
-    width: 15rem;
-    height: 3rem;
+    width: clamp(10rem, 80%, 15rem);
+    height: clamp(2.6rem, 6vh, 3rem);
     border-radius: 24rem;
     border: 1px solid #0D870D;
     background-color: #0a387100;
@@ -469,137 +537,45 @@ h3 {
     border: none;
 }
 
-.contenedor__dos__loader {
 
-    width: 48px;
-    height: 48px;
-    background: #0d870dc6;
-    animation: rotate 1.2s linear infinite;
-  }
-  
-  @keyframes rotate {
-    0% {
-      transform: rotate(0deg) scale(0.2);
-      border-radius: 10%;
-    }
-    50% {
-      transform: rotate(180deg) scale(1.5);
-      border-radius: 50%;
-    }
-    100% {
-      transform: rotate(360deg) scale(0.2);
-      border-radius: 10%;
-    }
-  }
-    
-@media (max-width: 900px) {
 
-    main {
+/* móvil (una sola columna): todo cabe en la pantalla y el panel ocupa lo que sobra */
+@media (max-width: 641px) {
+    .contenedor__principal {
+        height: 100dvh;
+        /* en pantallas muy bajas se permite hacer scroll */
+        min-height: 34rem;
+    }
+
+    .contenedor__secciones {
+        flex: 1 1 0;
         flex-direction: column;
-        justify-content: flex-start;
-        align-items: center;
-
+        flex-wrap: nowrap;
+        min-height: 0;
     }
-
-    main section {
-        margin-top: .5rem;
-        margin-bottom: 2rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .contenedor__dos__loader {
-
-        width:29px;
-        height: 35px;
-        background: #0d870dc6;
-        animation: rotate 1.2s linear infinite;
-      }
 
     .contenedor__uno {
-        width: 90%;
-        padding: 0rem .5rem;
-    }
-
-    .contenedor__uno .contenedor__uno__textArea {
+        flex: none;
         width: 100%;
-        padding: 0rem .5rem;
-        display: flex;
-        justify-content: center;
-
     }
 
-    .contenedor__uno .contendor__Uno__cajaTexto {
-
-        border-radius: 10px;
-        font-size: .8rem;
-    }
-
-    .contenedor__uno__textArea .contendor__Uno__cajaTexto::placeholder {
-        color: #8aa4c4;
-        text-align: left;
-    }
-
-    .contenedor__uno .contenedor__uno__alerta .contenedor__uno__alerta__parrafo__Uno {
-        font-size: .8rem;
-        padding-left: .5rem;
-        padding-bottom: .5rem;
-    }
-
-    .contenedor__uno__alerta .logo__Alert {
-        height: .8rem;
-        padding-top: .5rem;
-    }
-
-    .contenedor__uno__alerta .contenedor__uno__alerta__parrafo__Uno {
-        font-size: .8rem;
-        padding-top: .5rem;
-        padding-left: .5rem;
-    }
-
-    .contenedor__uno__botonesDeAccion input {
-        width: 7rem;
-        height: 2rem;
-        font-size: .8rem;
+    .contenedor__uno .contenedor__uno__textArea .contendor__uno__cajaTexto {
+        height: clamp(7rem, 22dvh, 14rem);
     }
 
     .contenedor__dos {
-        
-        background-color: white;
-        border-radius: 1rem;
-        width: 100dvh;
-        height: 200px;
-        padding-top: 3rem;
-        max-width: 20rem;
-        
+        flex: 1 1 0;
+        width: 100%;
+        max-width: 22rem;
+        height: auto;
+        min-height: 12.5rem;
+        max-height: 30rem;
     }
+}
 
-    .contenedor__dos__muneco .dibujo {
-        display: none;
-        visibility: hidden;
-        top: 0;
-        
+/* móvil en horizontal: cuadro de texto más bajo para que todo quepa */
+@media (min-width: 642px) and (max-height: 500px) {
+    .contenedor__uno .contenedor__uno__textArea .contendor__uno__cajaTexto {
+        height: 7rem;
     }
-
-    .parrafo__Resultado{
-        text-align: center;
-        font-size: 1rem;
-    }
-
-    .contenedor__dos .parrafo__Dos,
-    h3 {
-        display: flex;
-        text-align: center;
-        justify-content: center;
-        font-size: .8rem;
-        padding: .5rem 1rem .5rem 1rem;
-    }
-
-    .btn__copiar {
-        width: 10rem;
-        height: 2rem;
-        font-size: .8rem;
-    }
-
 }

@@ -1,13 +1,10 @@
-//seccion del preloader: permite que el preloader ejecute un tiempo
 const d = document;
-let contenido = d.getElementById('contenido');
 
+//seccion del preloader: se muestra durante `tiempo` ms y luego aparece el contenido
 function ocultarPreloader(tiempo) {
-    setTimeout(function () {
-        d.getElementById('preloader').style.display = 'none';
-    }, tiempo);
     setTimeout(() => {
-        contenido.classList.remove("ocultar");
+        d.getElementById('preloader').style.display = 'none';
+        d.getElementById('contenido').classList.remove('ocultar');
     }, tiempo);
 }
 ocultarPreloader(2000);
@@ -18,113 +15,101 @@ const btnEncriptar = d.getElementById('btnEncriptar');
 const btnDesencriptar = d.getElementById('btnDesencriptar');
 const btnCopiar = d.getElementById('btn__copiar');
 const textArea = d.getElementById('caja__Texto');
-const loader = d.getElementById('loader');
-const muneico = d.getElementById('muneico');
-const parrafoDos = d.getElementById('contenedor__Parrafo');
-const btnCopiarDisable = d.getElementById('btnCopiarDisable');
-const textoResultadoArea = d.getElementById('parrafo__Resultado');
-let isEncrypting = false;
+const cargador = d.getElementById('cargador');
+const contenedorCopiar = d.getElementById('btnCopiarDisable');
+const textoResultado = d.getElementById('parrafo__Resultado');
 
-const llaves = [
-    ["a", "u"],
-    ["b", "v"],
-    ["c", "w"],
-    ["d", "x"],
-    ["e", "y"],
-    ["f", "z"],
-    ["g", "c"],
-    ["h", "d"],
-    ["i", "e"],
-    ["j", "f"],
-    ["k", "g"],
-    ["l", "h"],
-    ["m", "i"],
-    ["n", "j"],
-    ["o", "k"],
-    ["p", "l"],
-    ["q", "m"],
-    ["r", "n"],
-    ["s", "o"],
-    ["t", "p"],
-    ["u", "q"],
-    ["v", "r"],
-    ["x", "s"],
-    ["y", "t"],
-    ["z", "a"]
-]; //diccionario reemplazable para mejores cifrados
+//reutiliza los hexágonos del preloader como animación de espera del panel
+d.querySelectorAll('#preloader .hexagon__group').forEach((grupo) => {
+    cargador.append(grupo.cloneNode(true));
+});
+
+let ultimaAccionFueEncriptar = false;
+let temporizadorCopiado;
+
+//diccionario reemplazable para mejores cifrados.
+//Cada letra necesita un código distinto, formado solo por letras o números.
+const llaves = {
+    a: "1aEs", b: "v", c: "w", d: "x", e: "y", f: "z", g: "c", h: "d", i: "e",
+    j: "f", k: "g", l: "h", m: "i", n: "j", o: "k", p: "l", q: "m", r: "n",
+    s: "o", t: "p", u: "q", v: "r", w: "b", x: "s", y: "t", z: "a"
+};
+
+//tabla inversa (código -> letra)
+const llavesInversas = Object.fromEntries(
+    Object.entries(llaves).map(([letra, codigo]) => [codigo, letra])
+);
+
+const patronLetras = new RegExp(Object.keys(llaves).join('|'), 'g');
+//los códigos más largos van primero para que "1aEs" se reconozca completo
+const patronCodigos = new RegExp(
+    Object.keys(llavesInversas).sort((a, b) => b.length - a.length).join('|'),
+    'g'
+);
 
 //Logica para encriptar mensaje
 function encriptarMensaje(mensaje) {
-    let mensajeEncriptado = "";
-    for (let i = 0; i < mensaje.length; i++) {
-        let letra = mensaje[i];
-        let encriptada = letra;
-        for (let j = 0; j < llaves.length; j++) {
-            if (letra === llaves[j][0]) {
-                encriptada = llaves[j][1];
-                break;
-            }
-        }
-        mensajeEncriptado += encriptada;
-    }
-    return mensajeEncriptado;
+    return mensaje.replace(patronLetras, (letra) => llaves[letra]);
 }
 
 //Logica para desencriptar mensaje
 function desencriptarMensaje(mensaje) {
-    let mensajeDesencriptado = "";
-    for (let i = 0; i < mensaje.length; i++) {
-        let letra = mensaje[i];
-        let encontrada = false;
-        for (let j = 0; j < llaves.length; j++) {
-            if (letra === llaves[j][1]) {
-                mensajeDesencriptado += llaves[j][0];
-                encontrada = true;
-                break;
-            }
-        }
-        // Si no se encontró una correspondencia en el diccionario, agregar el carácter tal cual
-        if (!encontrada) {
-            mensajeDesencriptado += letra;
-        }
-    }
-    return mensajeDesencriptado;
+    return mensaje.replace(patronCodigos, (codigo) => llavesInversas[codigo]);
 }
 
+//un solo lugar decide qué se ve en el panel derecho: 'vacio', 'escribiendo' o 'resultado'
+function mostrarPanel(estado, texto = '') {
+    const hayResultado = estado === 'resultado';
 
-textArea.addEventListener("input", () => {
-    muneico.style.display = "none";
-    parrafoDos.style.display = "none"
-    loader.classList.remove('ocultarInfo');
-    textoResultadoArea.textContent = isEncrypting ? "Descifrando texto" : "Cifrando texto";
+    //grande mientras está vacío, pequeño al escribir y oculto con el resultado
+    cargador.classList.toggle('ocultarInfo', hayResultado);
+    cargador.classList.toggle('contenedor__dos__cargador--pequeno', estado === 'escribiendo');
+    //solo se reescribe si cambia, para que el lector de pantalla no lo repita en cada tecla
+    if (textoResultado.textContent !== texto) textoResultado.textContent = texto;
+    contenedorCopiar.classList.toggle('contenedor__btnCopiarEnable', hayResultado);
+    contenedorCopiar.classList.toggle('contenedor__btnCopiarDisable', !hayResultado);
+}
+
+function procesar(transformar, mensaje) {
+    if (!mensaje.trim()) {
+        mostrarPanel('vacio');
+        return;
+    }
+    mostrarPanel('resultado', transformar(mensaje));
+}
+
+async function copiarAlPortapapeles() {
+    let aviso = '¡Copiado!';
+    try {
+        await navigator.clipboard.writeText(textoResultado.textContent);
+    } catch (error) {
+        console.error('No se pudo copiar:', error);
+        aviso = 'No se pudo copiar';
+    }
+    btnCopiar.textContent = aviso;
+    clearTimeout(temporizadorCopiado);
+    temporizadorCopiado = setTimeout(() => {
+        btnCopiar.textContent = 'Copiar';
+    }, 1500);
+}
+
+textArea.addEventListener('input', () => {
+    if (!textArea.value.trim()) {
+        mostrarPanel('vacio');
+        return;
+    }
+    mostrarPanel('escribiendo', ultimaAccionFueEncriptar ? 'Descifrando texto' : 'Cifrando texto');
 });
 
+btnEncriptar.addEventListener('click', () => {
+    ultimaAccionFueEncriptar = true;
+    procesar(encriptarMensaje, textArea.value.toLowerCase());
+});
 
-function btnCopiarEnable() {
-    if (textoResultadoArea.textContent.trim() !== '') {
-        btnCopiarDisable.classList.remove('contenedor__btnCopiarDisable');
-        btnCopiarDisable.classList.add('contenedor__btnCopiarEnable');
-    }
-}
-
-btnEncriptar.addEventListener('click', (e) => {
-    e.preventDefault(); // previene la ejecucion del evento
-    let mensaje = textArea.value.toLowerCase();
-    let msj = encriptarMensaje(mensaje)
-    textoResultadoArea.textContent = msj;
-    isEncrypting = true;
-    btnCopiarEnable()
-
-})
-
-btnDesencriptar.addEventListener('click', (e) => {
-    e.preventDefault(); // previene la ejecucion del evento
-    isEncrypting = false;
-    let mensaje = textArea.value.toLowerCase();
-    let msj = desencriptarMensaje(mensaje)
-    textoResultadoArea.textContent = msj;
-    btnCopiarEnable()
-
+btnDesencriptar.addEventListener('click', () => {
+    ultimaAccionFueEncriptar = false;
+    //sin toLowerCase: el código "1aEs" distingue mayúsculas
+    procesar(desencriptarMensaje, textArea.value);
 });
 
 btnCopiar.addEventListener('click', copiarAlPortapapeles);
